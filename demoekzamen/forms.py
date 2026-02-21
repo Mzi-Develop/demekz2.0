@@ -2,9 +2,7 @@ from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm
 from django.core.validators import RegexValidator
-
 from .models import Profile, Application
-
 
 class RegistrationForm(UserCreationForm):
     username = forms.CharField(
@@ -22,7 +20,7 @@ class RegistrationForm(UserCreationForm):
     phone = forms.CharField(
         label='Телефон',
         max_length=15,
-        validators=[RegexValidator(r'^8\(\d{3}\)\d{3}-\d{2}-\d{2}$', 'Формат: 8(XXX)XXX-XX-XX')]
+        validators=[RegexValidator(r'^\d{11}$', 'Не менее 11 цифр')]
     )
     email = forms.EmailField(label='Электронная почта')
     password1 = forms.CharField(
@@ -48,9 +46,10 @@ class RegistrationForm(UserCreationForm):
                 phone=self.cleaned_data['phone']
             )
         return user
+
 class ApplicationForm(forms.ModelForm):
     start_date = forms.DateField(
-        label='z',
+        label='Желаемая дата начала',
         widget=forms.DateInput(attrs={'type': 'date'}),
         input_formats=['%Y-%m-%d']
     )
@@ -58,3 +57,7 @@ class ApplicationForm(forms.ModelForm):
     class Meta:
         model = Application
         fields = ['music_name', 'start_date', 'genre_method']
+        labels = {
+            'music_name': 'Название композиции',
+            'genre_method': 'Жанр',
+        }

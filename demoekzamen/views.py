@@ -1,8 +1,8 @@
-
 from django.shortcuts import render, redirect
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from .forms import RegistrationForm, ApplicationForm
-
+from .models import Application
 
 def register(request):
     if request.method == 'POST':
@@ -15,9 +15,6 @@ def register(request):
         form = RegistrationForm()
     return render(request, 'registration/register.html', {'form': form})
 
-from django.contrib.auth.decorators import login_required
-from .models import Application
-
 @login_required
 def my_applications(request):
     apps = request.user.applications.all()
@@ -28,7 +25,7 @@ def my_applications(request):
             app = apps.get(id=app_id, status='completed')
             app.feedback = feedback_text
             app.save()
-            messages.success(request, 'Отзыв сохранен.')
+            messages.success(request, 'Отзыв сохранён.')
         except Application.DoesNotExist:
             messages.error(request, 'Нельзя оставить отзыв для этой заявки.')
         return redirect('my_applications')

@@ -10,36 +10,43 @@
         {% for app in applications %}
             <div class="col-md-6 mb-4">
                 <div class="card">
-                    <div class="card-header">
-                        Заявка #{{ app.id }} | Статус: 
-                        {% if app.status == 'new' %}
-                            <span class="badge bg-warning">Новая</span>
-                        {% elif app.status == 'in_progress' %}
-                            <span class="badge bg-info">z</span>
-                        {% elif app.status == 'completed' %}
-                            <span class="badge bg-success">Одобрена</span>
-                        {% endif %}
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>Заявка #{{ app.id }}</span>
+                        <span>
+                            {% if app.status == 'new' %}
+                                <span class="badge bg-warning">Новая</span>
+                            {% elif app.status == 'in_progress' %}
+                                <span class="badge bg-info">Рассматривается</span>
+                            {% elif app.status == 'completed' %}
+                                <span class="badge bg-success">Одобрена</span>
+                            {% elif app.status == 'failed' %}
+                                <span class="badge bg-danger">Отклонена</span>
+                            {% endif %}
+                        </span>
                     </div>
                     <div class="card-body">
                         <h5 class="card-title">{{ app.music_name }}</h5>
                         <p class="card-text">
-                            <strong>Дата начала:</strong> {{ app.start_date|date:"d.m.Y" }}<br>
-                            <strong>Жанр:</strong>
-                            {% if app.genre_method == 'rock' %}Рок{% else %}Перевод по телефону{% endif %}<br>
+                            <strong>Жанр:</strong> {{ app.get_genre_method_display }}<br>
+                            <strong>Желаемая дата начала:</strong> {{ app.start_date|date:"d.m.Y" }}<br>
                             <strong>Создана:</strong> {{ app.created_at|date:"d.m.Y H:i" }}
                         </p>
 
-                        {% if app.status == 'completed' %}
+                        {% if app.status == 'completed' and not app.feedback %}
                             <hr>
                             <form method="post" action="{% url 'my_applications' %}">
                                 {% csrf_token %}
                                 <input type="hidden" name="app_id" value="{{ app.id }}">
                                 <div class="mb-3">
-                                    <label for="feedback-{{ app.id }}" class="form-label">Ваш отзыв о качестве муызкального портала:</label>
-                                    <textarea name="feedback" id="feedback-{{ app.id }}" class="form-control" rows="3">{% if app.feedback %}{{ app.feedback }}{% endif %}</textarea>
+                                    <label for="feedback-{{ app.id }}" class="form-label">Оставьте отзыв о качестве обучения:</label>
+                                    <textarea name="feedback" id="feedback-{{ app.id }}" class="form-control" rows="3" required></textarea>
                                 </div>
-                                <button type="submit" class="btn btn-primary">Оставить отзыв</button>
+                                <button type="submit" class="btn btn-primary">Отправить отзыв</button>
                             </form>
+                        {% elif app.status == 'completed' and app.feedback %}
+                            <div class="alert alert-secondary mt-2">
+                                <strong>Ваш отзыв:</strong> {{ app.feedback }}
+                            </div>
                         {% endif %}
                     </div>
                 </div>
@@ -47,6 +54,6 @@
         {% endfor %}
     </div>
 {% else %}
-    <p>У вас пока нет заявок. <a href="{% url 'create_application' %}">Создать первую заявку</a></p>
+    <p>У вас пока нет заявок. <a href="{% url 'create_application' %}">Создать заявку</a></p>
 {% endif %}
 {% endblock %}
